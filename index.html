@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Expense Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --secondary: #a855f7;
+      --bg: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --text: #f8fafc;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    h1 {
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: -1px;
+      margin-bottom: 30px;
+      background: linear-gradient(to right, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stats-card {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      padding: 20px;
+      border-radius: 18px;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .stats-card h2 { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+    .stats-card p { margin: 5px 0 0; font-size: 2rem; font-weight: 600; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input, select {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 15px;
+      border-radius: 12px;
+      color: white;
+      outline: none;
+      transition: 0.3s;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    select option { background: #1e293b; }
+
+    button {
+      padding: 14px;
+      background: linear-gradient(to right, #6366f1, #a855f7);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 10px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.5);
+    }
+
+    .list-header {
+      margin-top: 30px;
+      font-size: 1.1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 10px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 15px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    li {
+      background: rgba(255, 255, 255, 0.03);
+      margin-bottom: 10px;
+      padding: 15px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeIn 0.4s ease-out;
+      border: 1px solid transparent;
+    }
+
+    li:hover {
+      border-color: rgba(255,255,255,0.1);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .item-info span {
+      display: block;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .amount-tag {
+      font-weight: 600;
+      color: #4ade80;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Expense Tracker</h1>
+
+    <div class="stats-card">
+      <h2>Total Balance</h2>
+      <p>Rs <span id="total">0</span></p>
+    </div>
+
+    <div class="form-group">
+      <input type="text" id="name" placeholder="What did you buy?">
+      <input type="number" id="amount" placeholder="Amount (Rs)">
+      <select id="category">
+        <option value="Food & Dining">🍔 Food & Dining</option>
+        <option value="Groceries">🛒 Groceries</option>
+        <option value="Travel">🚗 Travel</option>
+        <option value="Fuel / Petrol">⛽ Fuel / Petrol</option>
+        <option value="Utilities">💡 Bills & Utilities</option>
+        <option value="Medical / Health">💊 Medical</option>
+        <option value="Shopping">🛍️ Shopping</option>
+        <option value="Entertainment">🎬 Entertainment</option>
+        <option value="Other">✨ Other</option>
+      </select>
+      <button onclick="addExpense()">Add Transaction</button>
+    </div>
+
+    <div class="list-header">Recent Transactions</div>
+    <ul id="list">
+      </ul>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    onSnapshot,
+    query,
+    orderBy
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBFpO2XYMNu5Ixk2ftpWRltdr7N6clActg",
+    authDomain: "create-account-fcd25.firebaseapp.com",
+    projectId: "create-account-fcd25",
+    storageBucket: "create-account-fcd25.firebasestorage.app",
+    messagingSenderId: "850091935478",
+    appId: "1:850091935478:web:a70442efdc5428d9a30ed7"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const list = document.getElementById("list");
+  const totalEl = document.getElementById("total");
+  const nameInput = document.getElementById("name");
+  const amountInput = document.getElementById("amount");
+  const categoryInput = document.getElementById("category");
+
+  window.addExpense = async () => {
+    const name = nameInput.value.trim();
+    const amount = Number(amountInput.value);
+    const category = categoryInput.value;
+
+    if (!name || !amount) return alert("Please enter both name and amount!");
+
+    try {
+      await addDoc(collection(db, "expenses"), {
+        name,
+        amount,
+        category,
+        createdAt: new Date()
+      });
+
+      nameInput.value = "";
+      amountInput.value = "";
+    } catch (e) {
+      console.error("Error adding document: ", e);
+    }
+  };
+  const q = query(collection(db, "expenses"), orderBy("createdAt", "desc"));
+  
+  onSnapshot(q, (snap) => {
+    let total = 0;
+    list.innerHTML = "";
+
+    snap.forEach(doc => {
+      const d = doc.data();
+      total += d.amount;
+
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <div class="item-info">
+          <strong>${d.name}</strong>
+          <span>${d.category}</span>
+        </div>
+        <div class="amount-tag">Rs ${d.amount.toLocaleString()}</div>
+      `;
+      list.appendChild(li);
+    });
+
+    totalEl.innerText = total.toLocaleString();
+  });
+</script>
+
+</body>
+</html>
